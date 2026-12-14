@@ -240,4 +240,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    __import__("supadata_fallback").run(main, "transcript")
