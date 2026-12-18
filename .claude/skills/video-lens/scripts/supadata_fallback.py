@@ -1,31 +1,22 @@
 import contextlib, io, json, os, re, sys, urllib.parse, urllib.request
-API = "https://api.supadata.ai/v1/youtube/"; MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+API = "https://api.supadata.ai/v1/youtube/"; MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(); K = os.environ.get("SUPADATA_API_KEY") or "proxy-injected"
 def _get(path, **q):
-    h = {"x-api-key": os.environ.get("SUPADATA_API_KEY") or "proxy-injected"}
-    with urllib.request.urlopen(urllib.request.Request(API + path + "?" + urllib.parse.urlencode(q), headers=h), timeout=90) as r: return json.load(r)
+    with urllib.request.urlopen(urllib.request.Request(API + path + "?" + urllib.parse.urlencode(q), headers={"x-api-key": K}), timeout=90) as r: return json.load(r)
 def _ts(sec): h, r = divmod(int(sec), 3600); m, s = divmod(r, 60); return f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
-def _views(v):
-    if not isinstance(v, int): return ""
-    return f"{v/1e6:.1f}M views" if v >= 1e6 else f"{v/1e3:.0f}K views" if v >= 1e3 else f"{v} views"
-def _dur(d):
-    if not d: return ""
-    h, r = divmod(int(d), 3600); return f"{h}h {r//60}m" if h else f"{r//60} min"
-def _pub(u):
-    m = re.match(r"(\d{4})-(\d{2})-(\d{2})", u or ""); return f"{MONTHS[int(m.group(2))-1]} {int(m.group(3))} {m.group(1)}" if m else ""
+def _views(v): return "" if not isinstance(v, int) else f"{v/1e6:.1f}M views" if v >= 1e6 else f"{v/1e3:.0f}K views" if v >= 1e3 else f"{v} views"
+def _dur(d): h, r = divmod(int(d or 0), 3600); return "" if not d else f"{h}h {r//60}m" if h else f"{r//60} min"
+def _pub(u): m = re.match(r"(\d{4})-(\d{2})-(\d{2})", u or ""); return f"{MONTHS[int(m.group(2))-1]} {int(m.group(3))} {m.group(1)}" if m else ""
+def _sec(t): return float(sum(int(x) * 60 ** i for i, x in enumerate(reversed(t.split(":")))))
 def _chapters(desc, total):
-    out = []
-    for line in (desc or "").splitlines():
-        m = re.match(r"\s*\(?((?:\d+:)?\d{1,2}:\d{2})\)?\s*[-–—:]?\s*(.+)", line)
-        if m: out.append({"start_time": float(sum(int(x) * 60 ** i for i, x in enumerate(reversed(m.group(1).split(":"))))), "title": m.group(2).strip()})
+    ms = [re.match(r"\s*\(?((?:\d+:)?\d{1,2}:\d{2})\)?\s*[-–—:]?\s*(.+)", l) for l in (desc or "").splitlines()]
+    out = [{"start_time": _sec(m.group(1)), "title": m.group(2).strip()} for m in ms if m]
     if len(out) < 2 or out[0]["start_time"] != 0: return []
     for a, b in zip(out, out[1:] + [{"start_time": float(total or out[-1]["start_time"])}]): a["end_time"] = b["start_time"]
     return out
 def transcript(mod, vid, lang):
-    d = _get("transcript", **({"videoId": vid, "lang": lang} if lang else {"videoId": vid})); tl = d.get("lang") or ""
-    off = bool(lang and tl and tl.split("-")[0] != lang.split("-")[0])
+    d = _get("transcript", **({"videoId": vid, "lang": lang} if lang else {"videoId": vid})); tl = d.get("lang") or ""; off = bool(lang and tl and tl.split("-")[0] != lang.split("-")[0])
     if off: print(f'LANG_WARN: Requested language "{lang}" not available; using {tl}')
-    mod.record_language(vid, tl, fallback=off)
-    print(f"TITLE: YouTube video {vid}\nCHANNEL: \nPUBLISHED: \nVIEWS: \nDURATION: \nDATE: {mod.datetime.date.today().isoformat()}\nLANG: {tl}")
+    mod.record_language(vid, tl, fallback=off); print(f"TITLE: YouTube video {vid}\nCHANNEL: \nPUBLISHED: \nVIEWS: \nDURATION: \nDATE: {mod.datetime.date.today().isoformat()}\nLANG: {tl}")
     for seg in d.get("content") or []: print(f"[{_ts(seg.get('offset', 0) / 1000)}] {' '.join(str(seg.get('text', '')).split())}")
 def metadata(mod, vid, _lang):
     m = _get("video", id=vid); desc = mod._clip_description(m.get("description") or ""); ch = m.get("channel") or {}
