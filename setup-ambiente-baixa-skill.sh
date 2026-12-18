@@ -25,8 +25,7 @@ ln -sf /opt/blender/blender /usr/local/bin/blender; curl -fsSL -o /tmp/addon.py 
 mkdir -p "$S/modelo3d" "$S/blender3d"; cat > "$S/modelo3d/SKILL.md" <<'MDEOF'
 ---
 name: modelo3d
-description:  Fluxo completo para um modelo 3D de alta qualidade em Three.js (web). Use quando o usuário digitar /modelo3d ou pedir para criar, refazer ou melhorar um modelo 3D em Three.js
-  (prédio, posto, peça, carretilha) a partir de fotos, vídeos ou descrição. Para Blender use /blender3d.
+description: Modelo 3D de alta qualidade em Three.js (web) para prédio, posto, peça ou carretilha a partir de fotos, vídeos ou descrição. Use em /modelo3d. Para Blender use /blender3d.
 ---
 **/modelo3d: modelo 3D top em Three.js (carregue cada skill com a ferramenta Skill; não use as skills de Blender aqui)**. 1. Referências: vídeo com `watch` (falhou? `--engine local` ou partes com
    `--start/--end`); fotos com `threejs-reference-reading`. Rota: `threejs-skill-router`.
@@ -57,6 +56,9 @@ description: Modelagem 3D no Blender (Kiln, Reference Modeling, Blender Agent Sk
 Grátis apenas: nunca use generate_3d, generate_image, generate_video, render_cloud nem serviços pagos; não altere o modelo existente, trabalhe numa cópia. Regras: não mexa no projeto Three.js
    sem pedir; mostre renders de cada etapa; avise o que foi estimado; pergunte medidas; salve .blend e GLB e faça commit a cada etapa que funcionar.
 MDEOF
+L=$(cd "$S" && ls -d blender* cc-blender-* *-to-3d *fit* *-uv-* *texture* contour-to-mesh source-part-segmentation landmark-fit-repair multiview-* orthographic-* reference-* \
+  orbital-hud-motion animation-quality-gate quality-refinement-autoloop text-to-blender mascot-* ai-wide-area-modeling game-* 2>/dev/null | sort -u | tr '\n' ' ')
+echo "Todas as skills de Blender instaladas (use as que combinarem com o pedido): $L" >> "$S/blender3d/SKILL.md"
 cat > "$S/video-lens/scripts/supadata_fallback.py" <<'PYEOF'
 import contextlib, io, json, os, re, sys, urllib.parse, urllib.request
 API = "https://api.supadata.ai/v1/youtube/"; MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(); K = os.environ.get("SUPADATA_API_KEY") or "proxy-injected"
@@ -68,9 +70,7 @@ def _pub(u): m = re.match(r"(\d{4})-(\d{2})-(\d{2})", u or ""); return f"{MONTHS
 def _sec(t): return float(sum(int(x) * 60 ** i for i, x in enumerate(reversed(t.split(":")))))
 def _chapters(desc, total):
     out = [{"start_time": _sec(m.group(1)), "title": m.group(2).strip()} for m in (re.match(r"\s*\(?((?:\d+:)?\d{1,2}:\d{2})\)?\s*[-–—:]?\s*(.+)", l) for l in (desc or "").splitlines()) if m]
-    if len(out) < 2 or out[0]["start_time"] != 0: return []
-    for a, b in zip(out, out[1:] + [{"start_time": float(total or out[-1]["start_time"])}]): a["end_time"] = b["start_time"]
-    return out
+    return [] if len(out) < 2 or out[0]["start_time"] != 0 else [dict(a, end_time=b["start_time"]) for a, b in zip(out, out[1:] + [{"start_time": float(total or out[-1]["start_time"])}])]
 def transcript(mod, vid, lang):
     d = _get("transcript", **({"videoId": vid, "lang": lang} if lang else {"videoId": vid})); tl = d.get("lang") or ""; off = bool(lang and tl and tl.split("-")[0] != lang.split("-")[0])
     if off: print(f'LANG_WARN: Requested language "{lang}" not available; using {tl}')

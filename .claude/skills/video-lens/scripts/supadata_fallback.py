@@ -8,9 +8,7 @@ def _pub(u): m = re.match(r"(\d{4})-(\d{2})-(\d{2})", u or ""); return f"{MONTHS
 def _sec(t): return float(sum(int(x) * 60 ** i for i, x in enumerate(reversed(t.split(":")))))
 def _chapters(desc, total):
     out = [{"start_time": _sec(m.group(1)), "title": m.group(2).strip()} for m in (re.match(r"\s*\(?((?:\d+:)?\d{1,2}:\d{2})\)?\s*[-–—:]?\s*(.+)", l) for l in (desc or "").splitlines()) if m]
-    if len(out) < 2 or out[0]["start_time"] != 0: return []
-    for a, b in zip(out, out[1:] + [{"start_time": float(total or out[-1]["start_time"])}]): a["end_time"] = b["start_time"]
-    return out
+    return [] if len(out) < 2 or out[0]["start_time"] != 0 else [dict(a, end_time=b["start_time"]) for a, b in zip(out, out[1:] + [{"start_time": float(total or out[-1]["start_time"])}])]
 def transcript(mod, vid, lang):
     d = _get("transcript", **({"videoId": vid, "lang": lang} if lang else {"videoId": vid})); tl = d.get("lang") or ""; off = bool(lang and tl and tl.split("-")[0] != lang.split("-")[0])
     if off: print(f'LANG_WARN: Requested language "{lang}" not available; using {tl}')
