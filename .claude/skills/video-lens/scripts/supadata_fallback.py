@@ -1,15 +1,13 @@
 import contextlib, io, json, os, re, sys, urllib.parse, urllib.request
 API = "https://api.supadata.ai/v1/youtube/"; MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(); K = os.environ.get("SUPADATA_API_KEY") or "proxy-injected"
-def _get(path, **q):
-    with urllib.request.urlopen(urllib.request.Request(API + path + "?" + urllib.parse.urlencode(q), headers={"x-api-key": K}), timeout=90) as r: return json.load(r)
+def _get(path, **q): return json.load(urllib.request.urlopen(urllib.request.Request(API + path + "?" + urllib.parse.urlencode(q), headers={"x-api-key": K}), timeout=90))
 def _ts(sec): h, r = divmod(int(sec), 3600); m, s = divmod(r, 60); return f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
 def _views(v): return "" if not isinstance(v, int) else f"{v/1e6:.1f}M views" if v >= 1e6 else f"{v/1e3:.0f}K views" if v >= 1e3 else f"{v} views"
 def _dur(d): h, r = divmod(int(d or 0), 3600); return "" if not d else f"{h}h {r//60}m" if h else f"{r//60} min"
 def _pub(u): m = re.match(r"(\d{4})-(\d{2})-(\d{2})", u or ""); return f"{MONTHS[int(m.group(2))-1]} {int(m.group(3))} {m.group(1)}" if m else ""
 def _sec(t): return float(sum(int(x) * 60 ** i for i, x in enumerate(reversed(t.split(":")))))
 def _chapters(desc, total):
-    ms = [re.match(r"\s*\(?((?:\d+:)?\d{1,2}:\d{2})\)?\s*[-–—:]?\s*(.+)", l) for l in (desc or "").splitlines()]
-    out = [{"start_time": _sec(m.group(1)), "title": m.group(2).strip()} for m in ms if m]
+    out = [{"start_time": _sec(m.group(1)), "title": m.group(2).strip()} for m in (re.match(r"\s*\(?((?:\d+:)?\d{1,2}:\d{2})\)?\s*[-–—:]?\s*(.+)", l) for l in (desc or "").splitlines()) if m]
     if len(out) < 2 or out[0]["start_time"] != 0: return []
     for a, b in zip(out, out[1:] + [{"start_time": float(total or out[-1]["start_time"])}]): a["end_time"] = b["start_time"]
     return out
