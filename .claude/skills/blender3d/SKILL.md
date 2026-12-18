@@ -1,15 +1,20 @@
 ---
 name: blender3d
-description: Modelagem 3D no Blender (Kiln, Reference Modeling, Blender Agent Skills, 3dmodel). Use em /blender3d ou para modelar, texturizar, renderizar ou exportar no Blender.
+description: Modelagem 3D no Blender (Kiln, Reference Modeling, Blender Agent Skills, cc-blender-skill, blender, 3dmodel). Use em /blender3d ou para modelar, texturizar, renderizar ou exportar no
+  Blender.
 ---
 **/blender3d: modelo 3D no Blender, do zero à exportação (carregue cada skill com a ferramenta Skill)**. 0. Blender: com ferramentas mcp__blender__* use o BlenderMCP (porta 9876 fechada? rode
-   `(nohup xvfb-run -a -s "-screen 0 1600x1000x24" blender >/tmp/blender-mcp.log 2>&1 &)`). Sem elas, use `blender -b arquivo.blend -P script.py` pelo terminal. Planeje com `blender-core`; unidades,
-   nomes e coleções com `blender-scene-setup`.
-1. Forma igual às fotos: `reference-modeling` (proporção e contorno medidos em cada foto); peças mecânicas `blender-hardsurface-modeling`; procedural `blender-geometry-nodes`.
-2. Acabamento: `blender-pbr-materials` (desgaste, ferrugem, sujeira), `blender-texture-baking`, `blender-retopology-uv`, luz `blender-lighting-lookdev`, céu/noite/chuva `blender-weather-fx`.
-3. Conferência: `blender-asset-qa` (peças soltas, faces invertidas, buracos) e renders de vários ângulos com `blender-camera-framing` e `blender-rendering`.
-4. Entrega: GLB para a web com `blender-export-pipelines` (confira o exportado) e `blender-game-optimization` (leve no celular). Modelos prontos, conversão e lote: `kiln`. Ciclo gerar, renderizar,
-   olhar e corrigir: `3dmodel`. Desenhos técnicos/vistas: `wireframe-to-3d`, `reference-to-3d`, `multiview-fit-loop`. Cenas grandes a partir de fotos/nuvem de pontos (COLMAP, pycolmap instalado):
-   `ai-wide-area-modeling`. Projeto completo: `blender-pro-workflow`.
+   `(nohup xvfb-run -a -s "-screen 0 1600x1000x24" blender >/tmp/blender-mcp.log 2>&1 &)`); sem elas, `blender -b arquivo.blend -P script.py`. Planeje: `blender-core`, `blender-pro-workflow`,
+   `text-to-blender`, `blender-skill-harmonizer`; cena e unidades: `blender-scene-setup`.
+1. Forma: fotos `reference-modeling`, `reference-to-3d`, `reference-analysis-validator`; desenhos/vistas `wireframe-to-3d`, `orthographic-registration`, `multiview-constraint-solver`,
+   `multiview-fit-loop`, `contour-to-mesh`, `source-part-segmentation`, `landmark-fit-repair`, `fit-repair-optimizer`; modelagem `blender`, `blender-modeling`, `blender-hardsurface-modeling`,
+   `blender-geometry-nodes`, `blender-sculpting`, `blender-environment-kits`; cenas grandes por fotos/nuvem de pontos (pycolmap) `ai-wide-area-modeling`; logos/mascotes `mascot-logo-reconstruction`.
+2. Materiais e texturas: `blender-pbr-materials`, `blender-materials`, `blender-uv-texturing`, `atlas-uv-fitting`, `texture-driven-mesh-fitting`, `closed-surface-uv-coverage`,
+   `blender-texture-baking`, `blender-retopology-uv`. Luz e câmera: `blender-lighting-lookdev`, `blender-lighting`, `reference-look-calibration`, `blender-weather-fx`, `blender-camera-framing`,
+   `blender-cameras`.
+3. Animação: `blender-animation`, `cc-blender-animation`, `texture-state-animation`, `orbital-hud-motion`, `animation-quality-gate`, `blender-simulation`.
+4. Conferência e render: `blender-asset-qa`, `quality-refinement-autoloop`, `blender-rendering`, `cc-blender-rendering`, `blender-compositing`.
+5. Entrega: `blender-export-pipelines`, `blender-export`, `blender-game-optimization`; modelos prontos, conversão e lote: `kiln`, `blender-pipeline-automation`; ciclo gerar-olhar-corrigir:
+   `3dmodel`. Personagens, roupas, cabelo e jogos só se pedido (`blender-character-rigging`, `blender-clothing`, `blender-hair-grooming`, `game-asset-modeling` e outras game-*).
 Grátis apenas: nunca use generate_3d, generate_image, generate_video, render_cloud nem serviços pagos; não altere o modelo existente, trabalhe numa cópia. Regras: não mexa no projeto Three.js
    sem pedir; mostre renders de cada etapa; avise o que foi estimado; pergunte medidas; salve .blend e GLB e faça commit a cada etapa que funcionar.
