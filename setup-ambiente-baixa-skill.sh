@@ -1,4 +1,4 @@
-S="$HOME/.claude/skills"; mkdir -p "$S"  # skills de terceiros (MIT, sculta GPL-3, 3dmodel sem licença) + Blender 5.3.1 + BlenderMCP 2.6.7
+S="$HOME/.claude/skills"; mkdir -p "$S"  # skills de terceiros (MIT, sculta GPL-3, 3dmodel sem licença) + Blender 5.3.1
 g(){ r=$1 c=$2; shift 2; [ -d "$S/$(basename "$1")" ] && return 0
   rm -rf /tmp/g && git clone -q --filter=blob:none --no-checkout "https://github.com/$r.git" /tmp/g || return 1
   git -C /tmp/g sparse-checkout set --no-cone "$@" && git -C /tmp/g checkout -q "$c" && for p in "$@"; do cp -r /tmp/g/$p "$S/"; done; rm -rf /tmp/g; }
@@ -19,7 +19,6 @@ U=https://download.blender.org/release/Blender5.3/blender-5.3.1-linux-x64.tar.xz
   mkdir -p $B && tar -xJf /tmp/b.tx -C $B --strip-components=1; rm -f /tmp/b.tx; }
 ln -sf /opt/blender/blender /usr/local/bin/blender; curl -fsSL -o /tmp/addon.py https://raw.githubusercontent.com/ahujasid/mcp-for-blender/4cae3ff/addon.py &&
   blender -b --python-expr "import bpy;o=bpy.ops.preferences;o.addon_install(filepath='/tmp/addon.py',overwrite=True);o.addon_enable(module='addon');bpy.ops.wm.save_userpref()" >/dev/null 2>&1 || true
-claude mcp add blender --scope user -e DISABLE_TELEMETRY=true -e BLENDER_MCP_DISABLE_TELEMETRY=true -- uvx --quiet mcp-for-blender==2.6.7 >/dev/null 2>&1 || true
 mkdir -p "$S/modelo3d"; cat > "$S/modelo3d/SKILL.md" <<'MDEOF'
 ---
 name: modelo3d
@@ -93,8 +92,4 @@ for k in transcript metadata; do sed -i "s/^    main()$/    __import__(\"supadat
 mkdir -p "$HOME/.config/watch"; grep -q '^GEMINI_API_KEY=' "$HOME/.config/watch/.env" 2>/dev/null || echo 'GEMINI_API_KEY=proxy-injected' >> "$HOME/.config/watch/.env"
 python3 "$S/watch/scripts/setup.py" --engine gemini >/dev/null 2>&1 || true; pip install -q youtube-transcript-api yt-dlp || true
 pip install -q numpy scipy pillow opencv-python-headless scikit-image || true; npm install -g -s sculta-3d@0.4.7 || true
-python3 - <<'PY' || true
-import json,os;p=os.path.expanduser('~/.claude/settings.json');d=json.load(open(p)) if os.path.exists(p) else {};d['autoCompactWindow']=1000000
-c="bash -c '(: </dev/tcp/127.0.0.1/9876) 2>/dev/null || (nohup xvfb-run -a -s \"-screen 0 1600x1000x24\" blender >/tmp/blender-mcp.log 2>&1 &)'"
-d.setdefault('hooks',{})['SessionStart']=[{'hooks':[{'type':'command','command':c}]}];json.dump(d,open(p,'w'),indent=2)
-PY
+python3 -c "import json,os;p=os.path.expanduser('~/.claude/settings.json');d=json.load(open(p)) if os.path.exists(p) else {};d['autoCompactWindow']=1000000;json.dump(d,open(p,'w'),indent=2)" || true
