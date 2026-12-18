@@ -18,3 +18,4 @@ description: Modelagem 3D no Blender (Kiln, Reference Modeling, Blender Agent Sk
    `3dmodel`. Personagens, roupas, cabelo e jogos só se pedido (`blender-character-rigging`, `blender-clothing`, `blender-hair-grooming`, `game-asset-modeling` e outras game-*).
 Grátis apenas: nunca use generate_3d, generate_image, generate_video, render_cloud nem serviços pagos; não altere o modelo existente, trabalhe numa cópia. Regras: não mexa no projeto Three.js
    sem pedir; mostre renders de cada etapa; avise o que foi estimado; pergunte medidas; salve .blend e GLB e faça commit a cada etapa que funcionar.
+No fim, registre no `napkin` os acertos, as correções do usuário e as medidas confirmadas.

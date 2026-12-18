@@ -54,7 +54,7 @@ description: Modelagem 3D no Blender (Kiln, Reference Modeling, Blender Agent Sk
    olhar e corrigir: `3dmodel`. Desenhos técnicos/vistas: `wireframe-to-3d`, `reference-to-3d`, `multiview-fit-loop`. Cenas grandes a partir de fotos/nuvem de pontos (COLMAP, pycolmap instalado):
    `ai-wide-area-modeling`. Projeto completo: `blender-pro-workflow`.
 Grátis apenas: nunca use generate_3d, generate_image, generate_video, render_cloud nem serviços pagos; não altere o modelo existente, trabalhe numa cópia. Regras: não mexa no projeto Three.js
-   sem pedir; mostre renders de cada etapa; avise o que foi estimado; pergunte medidas; salve .blend e GLB e faça commit a cada etapa que funcionar.
+   sem pedir; mostre renders de cada etapa; avise o que foi estimado; pergunte medidas; salve .blend e GLB e commit a cada etapa; no fim, registre no `napkin`.
 MDEOF
 L=$(cd "$S" && ls -d blender* cc-blender-* *-to-3d *fit* *-uv-* *texture* contour-to-mesh source-part-segmentation landmark-fit-repair multiview-* orthographic-* reference-* \
   orbital-hud-motion animation-quality-gate quality-refinement-autoloop text-to-blender mascot-* ai-wide-area-modeling game-* 2>/dev/null | sort -u | tr '\n' ' ')
