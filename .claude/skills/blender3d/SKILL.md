@@ -11,5 +11,7 @@ description: >-
 2. Acabamento: `blender-pbr-materials` (desgaste, ferrugem, sujeira), `blender-texture-baking`, `blender-retopology-uv`, luz `blender-lighting-lookdev`, céu/noite/chuva `blender-weather-fx`.
 3. Conferência: `blender-asset-qa` (peças soltas, faces invertidas, buracos) e renders de vários ângulos com `blender-camera-framing` e `blender-rendering`.
 4. Entrega: GLB para a web com `blender-export-pipelines` (confira o exportado) e `blender-game-optimization` (leve no celular). Modelos prontos, conversão e lote: `kiln`.
-   Ciclo gerar, renderizar, olhar e corrigir: `3dmodel` (sem serviços pagos sem perguntar).
+   Ciclo gerar, renderizar, olhar e corrigir: `3dmodel`. Desenhos técnicos/vistas: `wireframe-to-3d`, `reference-to-3d`, `multiview-fit-loop`.
+   Cenas grandes a partir de fotos/nuvem de pontos (COLMAP, pycolmap instalado): `ai-wide-area-modeling`. Projeto completo: `blender-pro-workflow`.
+Grátis apenas: nunca use generate_3d, generate_image, generate_video, render_cloud nem serviços pagos; não altere o modelo existente, trabalhe numa cópia.
 Regras: não mexa no projeto Three.js sem pedir; mostre renders de cada etapa; avise o que foi estimado; pergunte medidas; salve .blend e GLB e faça commit a cada etapa que funcionar.
