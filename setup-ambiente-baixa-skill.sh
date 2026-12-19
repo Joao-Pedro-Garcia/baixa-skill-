@@ -98,3 +98,6 @@ mkdir -p "$HOME/.config/watch"; grep -q '^GEMINI_API_KEY=' "$HOME/.config/watch/
 python3 "$S/watch/scripts/setup.py" --engine gemini >/dev/null 2>&1 || true; pip install -q youtube-transcript-api yt-dlp || true
 pip install -q numpy scipy pillow opencv-python-headless scikit-image pycolmap || true; npm install -g -s sculta-3d@0.4.7 || true
 python3 -c "import json,os;p=os.path.expanduser('~/.claude/settings.json');d=json.load(open(p)) if os.path.exists(p) else {};d['autoCompactWindow']=1000000;json.dump(d,open(p,'w'),indent=2)" || true
+G="$S/gstack"; [ -x "$G/setup" ] || { rm -rf "$G" && git clone -q --depth 1 https://github.com/garrytan/gstack.git "$G" && git -C "$G" fetch -q --depth 1 origin ec10f54671f1d97c79c4933e3393202dd7867395 &&
+  git -C "$G" checkout -q ec10f54671f1d97c79c4933e3393202dd7867395; } || true; [ -x "$G/setup" ] && (cd "$G" && ./setup --yes --no-browser --no-plan-tune-hooks >/dev/null 2>&1) || true
+pip install -q semgrep || true
