@@ -16,6 +16,7 @@ description: Modelagem 3D no Blender (Kiln, Reference Modeling, Blender Agent Sk
 4. Conferência e render: `blender-asset-qa`, `quality-refinement-autoloop`, `blender-rendering`, `cc-blender-rendering`, `blender-compositing`.
 5. Entrega: `blender-export-pipelines`, `blender-export`, `blender-game-optimization`; modelos prontos, conversão e lote: `kiln`, `blender-pipeline-automation`; ciclo gerar-olhar-corrigir:
    `3dmodel`. Personagens, roupas, cabelo e jogos só se pedido (`blender-character-rigging`, `blender-clothing`, `blender-hair-grooming`, `game-asset-modeling` e outras game-*).
+Modelos prontos (carros, pessoas, plantas, móveis, objetos complexos): prefira o Sketchfab via search_assets/import_asset (se desligado, ative no addon: use_sketchfab=True e sketchfab_api_key='proxy-injected'; o token real está no ambiente). Só licença CC0 ou CC Attribution, nunca NonCommercial; otimize com `3d-asset-optimization` e registre autor, link e licença numa página de Créditos.
 Grátis apenas: nunca use generate_3d, generate_image, generate_video, render_cloud nem serviços pagos; não altere o modelo existente, trabalhe numa cópia. Regras: não mexa no projeto Three.js
    sem pedir; mostre renders de cada etapa; avise o que foi estimado; pergunte medidas; salve .blend e GLB e faça commit a cada etapa que funcionar.
 No fim, registre no `napkin` os acertos, as correções do usuário e as medidas confirmadas.

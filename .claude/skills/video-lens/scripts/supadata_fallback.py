@@ -21,9 +21,8 @@ def metadata(mod, vid, _lang):
     print("YTDLP_DESC_HTML: " + ("<br>".join(mod._linkify(x) for x in desc.split("\n")) if desc else ""))
     print(f"YTDLP_CHAPTERS: {json.dumps(_chapters(m.get('description'), m.get('duration')))}\nYTDLP_LANGUAGE: ")
     mod.write_sidecar(vid, {"channel_id": ch.get("id"), "channel": ch.get("name"), "duration": m.get("duration")})
-def run(main, kind):
-    buf, code = io.StringIO(), 0
-    with contextlib.redirect_stdout(buf):
+def run(main, kind, code=0):
+    with contextlib.redirect_stdout(buf := io.StringIO()):
         try: main()
         except SystemExit as e: code = e.code or 0
     out = buf.getvalue(); args = [a for a in sys.argv[1:] if a != "--"]

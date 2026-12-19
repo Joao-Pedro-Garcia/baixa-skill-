@@ -21,14 +21,14 @@ g jithinolickal/blender 6bfca49 skills/blender || true; [ -d "$S/ai-wide-area-mo
 [ -x $B/blender ] || { curl -fsSL -o /tmp/b.tx "$U" && echo "32949925325bb85ee4273ea4c05841aa7abad81c5549c1543409f6824bc182fe  /tmp/b.tx" | sha256sum -c - &&
   mkdir -p $B && tar -xJf /tmp/b.tx -C $B --strip-components=1; rm -f /tmp/b.tx; }
 ln -sf /opt/blender/blender /usr/local/bin/blender; curl -fsSL -o /tmp/addon.py https://raw.githubusercontent.com/ahujasid/mcp-for-blender/4cae3ff/addon.py &&
-  blender -b --python-expr "import bpy;o=bpy.ops.preferences;o.addon_install(filepath='/tmp/addon.py',overwrite=True);o.addon_enable(module='addon');bpy.ops.wm.save_userpref()" >/dev/null 2>&1 || true
+  blender -b --python-expr "import bpy;o=bpy.ops.preferences;o.addon_install(filepath='/tmp/addon.py',overwrite=True);o.addon_enable(module='addon')
+p=bpy.context.preferences.addons['addon'].preferences;p.use_sketchfab=True;p.sketchfab_api_key='proxy-injected';bpy.ops.wm.save_userpref()" >/dev/null 2>&1 || true
 mkdir -p "$S/modelo3d" "$S/blender3d"; cat > "$S/modelo3d/SKILL.md" <<'MDEOF'
 ---
 name: modelo3d
 description: Modelo 3D de alta qualidade em Three.js (web) para prédio, posto, peça ou carretilha a partir de fotos, vídeos ou descrição. Use em /modelo3d. Para Blender use /blender3d.
 ---
-**/modelo3d: modelo 3D top em Three.js (carregue cada skill com a ferramenta Skill; não use as skills de Blender aqui)**. 1. Referências: vídeo com `watch` (falhou? `--engine local` ou partes com
-   `--start/--end`); fotos com `threejs-reference-reading`. Rota: `threejs-skill-router`.
+**/modelo3d (Three.js; carregue cada skill com a ferramenta Skill; não use skills de Blender)**. 1. Referências: vídeo `watch`; fotos `threejs-reference-reading`; rota `threejs-skill-router`.
 2. Construção: prédios e pistas `threejs-procedural-architecture`; peças `threejs-procedural-geometry` e `threejs-geometry`; medida exata e STL `sculta`; cortes e montagem explicada
    `3dviz-pro-max`; montar/desmontar `threejs-animation`. Câmera igual às fotos: `threejs-camera-direction` e `threejs-camera`.
 3. Luz e acabamento: `threejs-lighting-and-gi`, `threejs-lighting`, `threejs-procedural-materials`, `threejs-materials`, `threejs-screen-space-ambient-occlusion`, `threejs-shadow-systems`,
@@ -53,6 +53,7 @@ description: Modelagem 3D no Blender (Kiln, Reference Modeling, Blender Agent Sk
 4. Entrega: GLB para a web com `blender-export-pipelines` (confira o exportado) e `blender-game-optimization` (leve no celular). Modelos prontos, conversão e lote: `kiln`. Ciclo gerar, renderizar,
    olhar e corrigir: `3dmodel`. Desenhos técnicos/vistas: `wireframe-to-3d`, `reference-to-3d`, `multiview-fit-loop`. Cenas grandes a partir de fotos/nuvem de pontos (COLMAP, pycolmap instalado):
    `ai-wide-area-modeling`. Projeto completo: `blender-pro-workflow`.
+Objetos complexos (carros, pessoas, plantas): Sketchfab via import_asset (CC0/CC-BY, nunca NonCommercial); otimize e credite o autor numa página de Créditos.
 Grátis apenas: nunca use generate_3d, generate_image, generate_video, render_cloud nem serviços pagos; não altere o modelo existente, trabalhe numa cópia. Regras: não mexa no projeto Three.js
    sem pedir; mostre renders de cada etapa; avise o que foi estimado; pergunte medidas; salve .blend e GLB e commit a cada etapa; no fim, registre no `napkin`.
 MDEOF
@@ -83,9 +84,8 @@ def metadata(mod, vid, _lang):
     print("YTDLP_DESC_HTML: " + ("<br>".join(mod._linkify(x) for x in desc.split("\n")) if desc else ""))
     print(f"YTDLP_CHAPTERS: {json.dumps(_chapters(m.get('description'), m.get('duration')))}\nYTDLP_LANGUAGE: ")
     mod.write_sidecar(vid, {"channel_id": ch.get("id"), "channel": ch.get("name"), "duration": m.get("duration")})
-def run(main, kind):
-    buf, code = io.StringIO(), 0
-    with contextlib.redirect_stdout(buf):
+def run(main, kind, code=0):
+    with contextlib.redirect_stdout(buf := io.StringIO()):
         try: main()
         except SystemExit as e: code = e.code or 0
     out = buf.getvalue(); args = [a for a in sys.argv[1:] if a != "--"]
