@@ -10,7 +10,9 @@ Confere o arquivo de resultados e bloqueia análises com dados errados.
 **O que é verificado (erro bloqueia):** cabeçalho `concurso,data,d1..d6`; 6 dezenas inteiras entre 1 e 60, sem repetição; concurso positivo, único e em ordem crescente; data válida, não futura e que não volta no tempo.
 **Avisos (não bloqueiam):** concursos faltando na sequência; dois sorteios com as mesmas 6 dezenas (provável linha duplicada).
 
-Para baixar ou atualizar da Caixa: `msq.py baixar`. Só busca os concursos que faltam e salva o progresso a cada 200. Precisa do site `servicebus2.caixa.gov.br` liberado na rede do ambiente.
+**Planilha oficial da Caixa** (o .xlsx do site "Loterias Caixa → Mega-Sena → Download de resultados") ou CSV com colunas Concurso, Data, Bola1..Bola6: `msq.py importar ARQUIVO.xlsx`. Converte, grava `dados/megasena.csv` e valida.
+
+Para baixar ou atualizar direto da API da Caixa: `msq.py baixar`. Só busca os concursos que faltam e salva o progresso a cada 200. Precisa do site `servicebus2.caixa.gov.br` liberado na rede. O site costuma recusar (403) acessos vindos da nuvem; nesse caso, use `importar` com a planilha.
 
 Ao terminar, informe: quantidade de sorteios, faixa de concursos e datas, avisos e o hash dos dados.
 

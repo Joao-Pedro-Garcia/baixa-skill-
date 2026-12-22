@@ -115,3 +115,45 @@ def baixar(caminho, pausa=0.15, log=print):
         time.sleep(pausa)
     salvar(caminho, existentes.values())
     return ultimo, novos
+
+
+def _norm(s):
+    import unicodedata
+    s = unicodedata.normalize("NFKD", str(s or "")).encode("ascii", "ignore").decode().lower()
+    return "".join(ch for ch in s if ch.isalnum())
+
+
+def importar_planilha(origem, destino):
+    """Converte a planilha oficial da Caixa (.xlsx) ou um CSV com cabeçalho parecido
+    (Concurso, Data do Sorteio, Bola1..Bola6) para o CSV padrão, e valida."""
+    linhas = []
+    if str(origem).lower().endswith((".xlsx", ".xlsm")):
+        import openpyxl
+        ws = openpyxl.load_workbook(origem, read_only=True, data_only=True).worksheets[0]
+        linhas = [list(r) for r in ws.iter_rows(values_only=True)]
+    else:
+        with open(origem, newline="", encoding="utf-8-sig") as f:
+            amostra = f.read(4096); f.seek(0)
+            linhas = list(csv.reader(f, delimiter=";" if amostra.count(";") > amostra.count(",") else ","))
+    for i, cab in enumerate(linhas[:20]):  # acha a linha de cabeçalho
+        n = [_norm(c) for c in cab]
+        if any(x.startswith("concurso") for x in n): break
+    else:
+        raise DadosInvalidos("não achei a coluna 'Concurso' na planilha")
+    ic = next(j for j, x in enumerate(n) if x.startswith("concurso"))
+    idt = next((j for j, x in enumerate(n) if x.startswith("data")), None)
+    ib = [j for j, x in enumerate(n) if x.startswith(("bola", "dezena", "coluna")) or x in ("d1", "d2", "d3", "d4", "d5", "d6")][:6]
+    if idt is None or len(ib) != 6:
+        raise DadosInvalidos(f"colunas esperadas: Concurso, Data, 6 dezenas (achei {cab})")
+    regs = []
+    for r in linhas[i + 1:]:
+        if not r or r[ic] in (None, ""): continue
+        d = r[idt]
+        if isinstance(d, (dt.datetime, dt.date)):
+            d = d.date() if isinstance(d, dt.datetime) else d
+        else:
+            s = str(d).strip()
+            d = dt.datetime.strptime(s, "%d/%m/%Y").date() if "/" in s else dt.date.fromisoformat(s[:10])
+        regs.append((int(float(r[ic])), d.isoformat(), [int(float(r[j])) for j in ib]))
+    salvar(destino, regs)
+    return carregar(destino)  # valida; levanta DadosInvalidos se algo estiver errado

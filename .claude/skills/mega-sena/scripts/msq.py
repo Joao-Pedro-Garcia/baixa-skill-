@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """CLI do MEGA SENA QUANT PRO. Uso: python3 msq.py <comando> [--dados CSV] [--json]
 
-Comandos: baixar, validar, historico, frequencia, atraso, pares, estatistica,
+Comandos: importar ARQUIVO, baixar, validar, historico, frequencia, atraso, pares, estatistica,
 otimizar, montecarlo, padroes, entropia, backtest, ranking, tudo
 """
 import argparse, json, os, sys, time
@@ -35,6 +35,7 @@ def _jogos(txt):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("comando")
+    ap.add_argument("arquivo", nargs="?", help="planilha para o comando importar")
     ap.add_argument("--dados", default=DADOS)
     ap.add_argument("--json", action="store_true", help="saída completa em JSON")
     ap.add_argument("--janela", type=int, default=None)
@@ -46,6 +47,12 @@ def main(argv=None):
     a = ap.parse_args(argv)
     t0 = time.time()
 
+    if a.comando == "importar":
+        if not a.arquivo: sys.exit("uso: msq.py importar ARQUIVO.xlsx|csv")
+        h = data.importar_planilha(a.arquivo, a.dados)
+        print(f"OK: {len(h)} sorteios importados e validados em {a.dados} (concursos {h.concursos[0]}–{h.concursos[-1]})")
+        for x in h.avisos: print(f"- aviso: {x}")
+        return
     if a.comando == "baixar":
         ult, novos = data.baixar(a.dados)
         print(f"OK: {a.dados} atualizado até o concurso {ult} ({novos} novos)."); return

@@ -10,7 +10,7 @@ Painel geral das 12 skills. Todas usam o mesmo motor em Python (`msq/` nesta pas
 ## Ordem recomendada
 | # | Skill | Comando `msq.py` | Para quê |
 |---|---|---|---|
-| 1 | `data-validator` | `baixar`, `validar` | baixar da Caixa e bloquear dados errados |
+| 1 | `data-validator` | `importar`, `baixar`, `validar` | baixar da Caixa e bloquear dados errados |
 | 2 | `historical-analyzer` | `historico` | visão geral do histórico |
 | 3 | `frequency-intelligence` | `frequencia` | quantas vezes cada dezena saiu + qui-quadrado |
 | 4 | `delay-analyzer` | `atraso` | atraso atual, máximo e médio |
@@ -34,7 +34,7 @@ python3 -m pytest -q "$M/tests"              # testes automáticos do motor
 
 ## Princípios (não negociáveis)
 - **Honestidade:** os sorteios são independentes e uniformes. Toda combinação tem chance 1 em 50.063.860, e nenhum método aumenta essa chance. O que o projeto entrega é descrição do passado, testes contra o acaso, prevenção de jogos populares (que dividem prêmio) e carteiras sem sobreposição. Nunca prometa previsão.
-- **Dados reais e validados:** só `dados/megasena.csv` validado (ou `--dados`). Nunca invente resultados. Se faltar o arquivo, rode `baixar` (precisa de `servicebus2.caixa.gov.br` liberado na rede).
+- **Dados reais e validados:** só `dados/megasena.csv` validado (ou `--dados`). Nunca invente resultados. Se faltar o arquivo, use `importar Mega-Sena.xlsx` (planilha oficial da Caixa) ou `baixar` (API da Caixa; costuma recusar acessos da nuvem).
 - **Sem informação futura:** o backtest dá a cada estratégia só os sorteios anteriores, em array somente leitura, e há testes que garantem isso.
 - **Economia:** use o Python e o cache. Não reimprima tabelas grandes; use `--json` só quando precisar.
 

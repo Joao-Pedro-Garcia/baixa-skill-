@@ -183,3 +183,21 @@ def test_cli(tmp_path, capsys):
     cli.main(["validar", "--dados", str(p)]); assert "Dados válidos" in capsys.readouterr().out
     cli.main(["ranking", "--dados", str(p), "--k", "3", "--n", "50000"]); out = capsys.readouterr().out
     assert "Ranking final" in out and "Não é chance de acerto" in out
+
+
+def test_importa_planilha_oficial_xlsx(tmp_path):
+    import openpyxl, datetime as dt
+    wb = openpyxl.Workbook(); ws = wb.active
+    ws.append(["Concurso", "Data do Sorteio", "Bola1", "Bola2", "Bola3", "Bola4", "Bola5", "Bola6", "Ganhadores 6 acertos"])
+    ws.append([1, "11/03/1996", 41, 5, 4, 52, 30, 33, 0])   # linhas SINTÉTICAS de teste
+    ws.append([2, dt.datetime(1996, 3, 18), 9, 39, 37, 49, 43, 41, 1])
+    wb.save(tmp_path / "Mega-Sena.xlsx")
+    h = data.importar_planilha(str(tmp_path / "Mega-Sena.xlsx"), str(tmp_path / "out.csv"))
+    assert len(h) == 2 and h.dezenas[0].tolist() == [4, 5, 30, 33, 41, 52] and str(h.datas[1]) == "1996-03-18"
+
+
+def test_importa_csv_ponto_e_virgula_e_rejeita_ruim(tmp_path):
+    p = tmp_path / "r.csv"
+    p.write_text("Concurso;Data;Bola1;Bola2;Bola3;Bola4;Bola5;Bola6\n1;11/03/1996;1;2;3;4;5;70\n")
+    with pytest.raises(data.DadosInvalidos, match="fora de 1..60"):
+        data.importar_planilha(str(p), str(tmp_path / "o.csv"))
