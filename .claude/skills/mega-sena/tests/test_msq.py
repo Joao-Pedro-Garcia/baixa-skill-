@@ -201,3 +201,20 @@ def test_importa_csv_ponto_e_virgula_e_rejeita_ruim(tmp_path):
     p.write_text("Concurso;Data;Bola1;Bola2;Bola3;Bola4;Bola5;Bola6\n1;11/03/1996;1;2;3;4;5;70\n")
     with pytest.raises(data.DadosInvalidos, match="fora de 1..60"):
         data.importar_planilha(str(p), str(tmp_path / "o.csv"))
+
+
+def test_importa_dezenas_em_uma_coluna(tmp_path):
+    p = tmp_path / "u.csv"  # SINTÉTICO, no formato "concurso,data,dezenas"
+    p.write_text("concurso,data,dezenas\n1,11/03/1996,04-05-30-33-41-52\n2,18/03/1996,09-37-39-41-43-49\n")
+    h = data.importar_planilha(str(p), str(tmp_path / "o.csv"))
+    assert h.dezenas.tolist() == [[4, 5, 30, 33, 41, 52], [9, 37, 39, 41, 43, 49]]
+    p.write_text("concurso,data,dezenas\n1,11/03/1996,04-05-30\n")
+    with pytest.raises(data.DadosInvalidos, match="6 dezenas"):
+        data.importar_planilha(str(p), str(tmp_path / "o2.csv"))
+
+
+def test_empates_nao_favorecem_dezenas_baixas():
+    cands, _ = C.melhores(400_000, 300, np.random.default_rng(4), bloco=200_000)
+    cart = C.carteira(cands, k=10)
+    media = np.mean([np.mean(d) for d, _ in cart])
+    assert media > 28  # sem viés para 1..31 (média de uma dezena qualquer = 30,5)

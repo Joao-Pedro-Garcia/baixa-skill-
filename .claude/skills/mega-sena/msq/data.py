@@ -143,7 +143,10 @@ def importar_planilha(origem, destino):
     ic = next(j for j, x in enumerate(n) if x.startswith("concurso"))
     idt = next((j for j, x in enumerate(n) if x.startswith("data")), None)
     ib = [j for j, x in enumerate(n) if x.startswith(("bola", "dezena", "coluna")) or x in ("d1", "d2", "d3", "d4", "d5", "d6")][:6]
-    if idt is None or len(ib) != 6:
+    iu = next((j for j, x in enumerate(n) if x in ("dezenas", "numeros", "resultado")), None)
+    if len(ib) != 6 and iu is not None:
+        ib = None  # dezenas numa coluna só, ex.: "04-05-30-33-41-52"
+    if idt is None or (ib is not None and len(ib) != 6):
         raise DadosInvalidos(f"colunas esperadas: Concurso, Data, 6 dezenas (achei {cab})")
     regs = []
     for r in linhas[i + 1:]:
@@ -154,6 +157,13 @@ def importar_planilha(origem, destino):
         else:
             s = str(d).strip()
             d = dt.datetime.strptime(s, "%d/%m/%Y").date() if "/" in s else dt.date.fromisoformat(s[:10])
-        regs.append((int(float(r[ic])), d.isoformat(), [int(float(r[j])) for j in ib]))
+        if ib is None:
+            import re
+            ns = [int(x) for x in re.findall(r"\d+", str(r[iu]))]
+        else:
+            ns = [int(float(r[j])) for j in ib]
+        if len(ns) != 6:
+            raise DadosInvalidos(f"concurso {r[ic]}: esperava 6 dezenas, achei {ns}")
+        regs.append((int(float(r[ic])), d.isoformat(), ns))
     salvar(destino, regs)
     return carregar(destino)  # valida; levanta DadosInvalidos se algo estiver errado

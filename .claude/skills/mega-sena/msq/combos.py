@@ -46,6 +46,7 @@ def popularidade(c, ranks_passados=None, pesos=PESOS_PADRAO):
     """Índice heurístico de popularidade (maior = mais gente costuma jogar parecido)."""
     f = caracteristicas(c)
     p = (pesos["datas"] * np.clip(f["ate31"] - 4, 0, None)           # só datas de aniversário
+         + 0.15 * f["ate31"]                                          # cada dezena de 1 a 31 é mais escolhida
          + pesos["sequencia"] * np.clip(f["consecutivos"] - 1, 0, None)  # sequências
          + pesos["volante"] * ((f["linhas"] <= 2) | (f["colunas"] <= 2))  # desenhos no volante
          + pesos["progressao"] * np.clip(f["dif_iguais_max"] - 2, 0, None)
@@ -74,7 +75,7 @@ def pontuar(c, ranks_passados=None, faixas=FAIXAS_PADRAO):
 
 def melhores(n_candidatos, top, rng, ranks_passados=None, bloco=500_000):
     """Avalia milhões de combinações uniformes em blocos; guarda só as `top` melhores."""
-    heap = []  # (-pontuação, rank)
+    heap = []  # (-pontuação, desempate aleatório, rank): empates não favorecem dezenas baixas
     vistos = set()
     feitos = 0
     while feitos < n_candidatos:
@@ -82,21 +83,22 @@ def melhores(n_candidatos, top, rng, ranks_passados=None, bloco=500_000):
         c = amostrar(k, rng)
         s = pontuar(c, ranks_passados)
         r = rank(c)
+        u = rng.random(k)
         sel = np.argpartition(s, min(top, k - 1))[:top * 2] if k > top else np.arange(k)
         for i in sel:
             ri = int(r[i])
             if ri in vistos: continue
-            item = (-float(s[i]), -ri)
+            item = (-float(s[i]), float(u[i]), ri)
             if len(heap) < top * 4:
                 heapq.heappush(heap, item); vistos.add(ri)
             elif item > heap[0]:
-                old = heapq.heappushpop(heap, item); vistos.add(ri); vistos.discard(-old[1])
+                old = heapq.heappushpop(heap, item); vistos.add(ri); vistos.discard(old[2])
         feitos += k
     heap.sort(reverse=True)
-    return [(-ri, -ns) for ns, ri in heap], feitos
+    return [(ri, -ns) for ns, _, ri in heap], feitos
 
 
-def carteira(candidatos, k=10, max_comuns=2):
+def carteira(candidatos, k=10, max_comuns=2, semente=0):
     """Escolha gulosa de k jogos entre candidatos (rank, pontuação), com no máximo
     `max_comuns` dezenas em comum entre quaisquer dois jogos e maior cobertura de dezenas."""
     from .core import unrank
@@ -105,7 +107,7 @@ def carteira(candidatos, k=10, max_comuns=2):
     combos = unrank(ranks)
     sets = [set(map(int, x)) for x in combos]
     escolhidos, cobertas = [], set()
-    ordem = np.lexsort((ranks, notas))
+    ordem = np.lexsort((np.random.default_rng(semente).random(len(ranks)), notas))
     while len(escolhidos) < k:
         melhor, chave = None, None
         for i in ordem:
