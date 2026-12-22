@@ -8,3 +8,4 @@
 | differential-review, sharp-edges, supply-chain-risk-auditor, semgrep, sarif-parsing, audit-context-building, variant-analysis, fp-check, property-based-testing, modern-python, review-walkthrough | github.com/trailofbits/skills (c8b8821) | CC-BY-SA-4.0 |
 | planning-with-files | github.com/OthmanAdi/planning-with-files (3cc19df) | MIT |
 | gstack (Core-10) | github.com/garrytan/gstack (ec10f54), instalado pelo setup do ambiente | MIT |
+| grill-me (atalho), grilling | github.com/mattpocock/skills (6634aff) | MIT |
